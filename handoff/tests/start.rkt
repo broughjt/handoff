@@ -37,7 +37,7 @@
 (define (with-pending entry)
   (struct-copy arc clean [log (list (log-entry 1 #t "# First\n" run) entry)]))
 
-(: other-documents-output (-> (Listof (Pairof scope-path String)) String))
+(: other-documents-output (-> (Listof scope-path) String))
 (define (other-documents-output documents)
   (with-output-to-string (thunk (print-other-documents documents))))
 
@@ -160,18 +160,17 @@
                                "   M a/tasks.md\n"
                                "  ?? a/plan.md\n")))
 
-(test-case "other documents gives each document's summary, when it has one"
+(test-case "other documents gives each document's path"
   (check-equal? (other-documents-output
-                 (list (cons (scope-path 'arc (string->path "notes/")) "")
-                       (cons (scope-path 'handoff (string->path "topic.md"))
-                             "What this covers.")))
+                 (list (scope-path 'arc (string->path "notes/"))
+                       (scope-path 'handoff (string->path "topic.md"))))
                 (string-append "- arc:notes/\n"
-                               "- handoff:topic.md: What this covers.\n")))
+                               "- handoff:topic.md\n")))
 
 (test-case "other documents says when there are none"
   (check-equal? (other-documents-output null) "nothing\n"))
 
-(test-case "the report lists the documents with their summaries, leaving out the workflow and verbatim copies"
+(test-case "the report lists the documents, leaving out the workflow and verbatim copies"
   (check-equal? (start-report-other-documents
                  (report (struct-copy
                           arc
@@ -188,9 +187,8 @@
                                                 "verbatim -->\n"
                                                 "# Spike\n\nSpike.\n"))))])
                          #f))
-                (list (cons (scope-path 'arc (string->path "notes/")) "")
-                      (cons (scope-path 'handoff (string->path "topic.md"))
-                            "What this covers."))))
+                (list (scope-path 'arc (string->path "notes/"))
+                      (scope-path 'handoff (string->path "topic.md")))))
 
 (test-case "the report inlines the last committed log entry, not the pending one"
   (check-equal? (car (last (start-report-sections

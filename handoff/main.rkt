@@ -1377,19 +1377,6 @@
       "~a: check ~a is the placeholder from handoff new; replace it with the arc's checks"
       (build-path (arc-name arc) checks-file)
       placeholder))
-   (for*/list : (Listof String)
-              ([document (in-list (arc-documents arc))]
-               [issue (in-value (let ([text (cdr document)])
-                                  (and text
-                                       (not (verbatim-copy? text))
-                                       (summary-issue text))))]
-               #:when issue)
-     (define path (car document))
-     (format "~a: ~a"
-             (if (eq? (scope-path-scope path) 'arc)
-                 (build-path (arc-name arc) (scope-path-path path))
-                 (scope-path-path path))
-             issue))
    (append*
     (for/list : (Listof (Listof String)) ([entry (in-list (arc-log arc))])
       (define path (build-path (arc-name arc)
@@ -1568,7 +1555,7 @@
 
 (struct start-report ([handoff-repository : Path]
                       [sections : (Listof (Pairof String String))]
-                      [other-documents : (Listof (Pairof scope-path String))]
+                      [other-documents : (Listof scope-path)]
                       [project-status : project-status]
                       [baseline : (U (Pairof Positive-Integer check-run) #f)]
                       [diagnostics : (Listof String)]
@@ -1622,16 +1609,15 @@
                                              check-results))]
     [#f (checks-uncompared check-results)]))
 
-(: other-documents (-> arc (Listof (Pairof scope-path String))))
+(: other-documents (-> arc (Listof scope-path)))
 (define (other-documents arc)
   (define workflow (start-workflow (arc-start arc)))
-  (for/list : (Listof (Pairof scope-path String))
+  (for/list : (Listof scope-path)
             ([document (in-list (arc-documents arc))]
              #:unless (equal? (car document) workflow)
              #:unless (let ([text (cdr document)])
                         (and text (verbatim-copy? text))))
-    (define text (cdr document))
-    (cons (car document) (if text (one-line-summary text) ""))))
+    (car document)))
 
 (: print-start (-> start-report Void))
 (define (print-start report)
@@ -1673,15 +1659,12 @@
     (unless (or (string=? text "") (string-suffix? text "\n"))
       (newline))))
 
-(: print-other-documents (-> (Listof (Pairof scope-path String)) Void))
+(: print-other-documents (-> (Listof scope-path) Void))
 (define (print-other-documents documents)
   (when (empty? documents)
     (displayln "nothing"))
   (for ([document (in-list documents)])
-    (define summary (cdr document))
-    (printf "- ~a~a\n"
-            (scope-path->string (car document))
-            (if (string=? summary "") "" (string-append ": " summary)))))
+    (printf "- ~a\n" (scope-path->string document))))
 
 (: print-project-repository (-> project-status
                                 (U (Pairof Positive-Integer check-run) #f)
@@ -2122,25 +2105,6 @@
 (: one-line-summary (-> String String))
 (define (one-line-summary text)
   (string-join (map string-trim (first-paragraph text))))
-
-(define non-prose-openings
-  (list #px"^[-*+]\\s"
-        #px"^[0-9]+[.)]\\s"
-        #px"^(```|~~~)"
-        #px"^\\|"
-        #px"^<"))
-
-(: summary-issue (-> String (U String #f)))
-(define (summary-issue text)
-  (define paragraph (first-paragraph text))
-  (cond
-    [(empty? paragraph)
-     "expected a paragraph of prose after the opening headings"]
-    [(let ([line (string-trim (first paragraph) #:right? #f)])
-       (ormap (λ ([opening : Regexp]) (regexp-match? opening line))
-              non-prose-openings))
-     "expected a paragraph of prose after the opening headings, not a list, code block, table, or HTML"]
-    [else #f]))
 
 (: verbatim-copy? (-> String Boolean))
 (define (verbatim-copy? text)

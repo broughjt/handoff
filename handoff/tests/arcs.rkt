@@ -193,28 +193,13 @@
                 (list
                  "a/checks.toml: check replace-me is the placeholder from handoff new; replace it with the arc's checks")))
 
-(test-case "lint reports a document whose summary is a list"
+(test-case "lint does not require a summary of a document"
   (check-equal? (lint (struct-copy
                        arc
                        clean
                        [documents
                         (list (cons (scope-path 'arc (string->path "plan.md"))
                                     "# Plan\n\n- a list\n"))]))
-                (list
-                 "a/plan.md: expected a paragraph of prose after the opening headings, not a list, code block, table, or HTML")))
-
-(test-case "lint does not require a summary of a verbatim workflow copy"
-  (check-equal? (lint (struct-copy
-                       arc
-                       clean
-                       [documents
-                        (list (cons (scope-path
-                                     'handoff
-                                     (string->path "workflow-spike.md"))
-                                    (string-append
-                                     "<!-- copied from workflow spike (sha256:00) "
-                                     "on 2026-10-29; verbatim -->\n"
-                                     "# Spike\n")))]))
                 null))
 
 (test-case "lint reports a name in the log that is not an entry number"
