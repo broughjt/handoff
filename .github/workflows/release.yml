@@ -60,12 +60,20 @@ jobs:
     needs: build
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v7
       - uses: actions/download-artifact@v8
         with:
           merge-multiple: true
       - env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          prerelease=()
-          [[ $GITHUB_REF_NAME == *-* ]] && prerelease=(--prerelease)
-          gh release create "$GITHUB_REF_NAME" handoff-*.tar.gz --repo "$GITHUB_REPOSITORY" --generate-notes "${prerelease[@]}"
+          if [[ $GITHUB_REF_NAME == *-* ]]; then
+            notes=(--prerelease --generate-notes)
+          else
+            awk -v heading="## ${GITHUB_REF_NAME#v} " \
+              'index($0, heading) == 1 { found = 1; next } found && /^## / { exit } found' \
+              CHANGELOG.md > notes.md
+            grep -q '[^[:space:]]' notes.md
+            notes=(--notes-file notes.md)
+          fi
+          gh release create "$GITHUB_REF_NAME" handoff-*.tar.gz --title "$GITHUB_REF_NAME" "${notes[@]}"
