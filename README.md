@@ -22,6 +22,8 @@ You need to install both the `handoff` script and the three skills.
 
 If you use Nix, installing is really easy. If you don't use Nix, why aren't you using Nix? It's like [XKCD 353](https://xkcd.com/353/) for package managers. Especially now that you mostly don't have to write Nix by hand anymore (after you've written enough to understand how it works), I don't know why you would use any other package manager. But anyway, if you don't use Nix, you can either install using the Racket package manager `raco` or from the binary release on GitHub.
 
+Versions are listed in CHANGELOG.md. Running `handoff --version` shows the version you have installed.
+
 ### With Nix
 
 The flake provides a home-manager module (this requires both home-manager 26.11 or later and nixpkgs 26.11 or later). Add the flake as an input:
@@ -32,6 +34,8 @@ inputs.handoff.url = "github:broughjt/handoff";
 inputs.handoff.inputs.nixpkgs.follows = "nixpkgs";
 inputs.handoff.inputs.flake-utils.follows = "flake-utils";
 ```
+
+To use a tagged release instead of following main, use (e.g.) "github:broughjt/handoff/v0.5.0" for the `url`.
 
 Then import the module and enable it:
 
