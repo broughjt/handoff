@@ -3,6 +3,8 @@
 (require racket/cmdline
          "error.rkt")
 
+(require/typed "version.rkt" [handoff-version String])
+
 (provide (struct-out list-subcommand)
          (struct-out start-subcommand)
          (struct-out check-subcommand)
@@ -77,6 +79,10 @@
     path
     "Handoff repository to use instead of the nearest .scratch/handoff/"
     (set! handoff-repository (string->path (assert path string?)))]
+   [("--version")
+    "Print the version and exit"
+    (printf "handoff ~a\n" handoff-version)
+    (exit 0)]
    #:args (subcommand . arguments)
    ;; Typed Racket types the formal arguments of `#:args` as `Any`, so we do a
    ;; runtime check explicitly (that we expect will never fail).

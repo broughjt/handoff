@@ -12,12 +12,15 @@
 
 stdenvNoCC.mkDerivation (finalAttrs: {
   pname = "handoff";
-  version = "0.4";
+  version = lib.head (
+    builtins.match ''.*\(define version "([^"]+)"\).*'' (builtins.readFile ../info.rkt)
+  );
 
   src = lib.fileset.toSource {
     root = ../.;
     fileset = lib.fileset.unions [
       ../handoff
+      ../info.rkt
       ../workflows
       ../HANDOFF.md
       ../skills
@@ -93,6 +96,7 @@ stdenvNoCC.mkDerivation (finalAttrs: {
     $out/bin/handoff --repository $repository check
     $out/bin/handoff workflow list | grep -qx 'name: agent-implements'
     cmp "$($out/bin/handoff guide)" HANDOFF.md
+    test "$($out/bin/handoff --version)" = "handoff ${finalAttrs.version}"
     test -f $out/share/skills/handoff/handoff-start/SKILL.md
     runHook postInstallCheck
   '';

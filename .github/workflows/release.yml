@@ -45,6 +45,10 @@ jobs:
           raco test handoff/tests
           "$NAME/bin/handoff" workflow list | grep -qx 'name: agent-implements'
           cmp "$("$NAME/bin/handoff" guide)" HANDOFF.md
+          if [[ $GITHUB_REF_TYPE == tag ]]; then
+            version=${GITHUB_REF_NAME#v}
+            test "$("$NAME/bin/handoff" --version)" = "handoff ${version%%-*}"
+          fi
       - run: tar -czf "$NAME.tar.gz" "$NAME"
       - uses: actions/upload-artifact@v7
         with:
