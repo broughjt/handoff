@@ -35,7 +35,7 @@ inputs.handoff.inputs.nixpkgs.follows = "nixpkgs";
 inputs.handoff.inputs.flake-utils.follows = "flake-utils";
 ```
 
-To use a tagged release instead of following main, use (e.g.) "github:broughjt/handoff/v0.5.0" for the `url`.
+To use a tagged release instead of following main, use (e.g.) "github:broughjt/handoff/v0.4.1" for the `url`.
 
 Then import the module and enable it:
 

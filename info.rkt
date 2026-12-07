@@ -1,7 +1,7 @@
 #lang info
 
 (define collection "handoff")
-(define version "0.4")
+(define version "0.4.1")
 (define license 'MIT)
 
 (define deps
